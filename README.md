@@ -20,10 +20,24 @@ Needs Node.js 22.12 or newer.
 |---|---|
 | `npm install`, `npm run dev` | Runs it locally, saving to that browser only |
 | `npm test` | Checks money, date, calendar and backup rules |
+| `npm run build:web` | Builds the website version into `dist-web` |
 | `npm run build` | Produces one self-contained `dist/index.html`, which is the file that gets published |
 
 `src/domain` holds the rules, `src/state/platform.ts` the storage, `src/state/calendarSync.ts` the Google Calendar calls.
 
 The published page needs these capabilities: `db` (read and write limited to the owner), `mcp` for Google Calendar's `create_event` and `delete_event`, and `downloads`.
+
+## The website version
+
+`.github/workflows/website.yml` tests, builds and publishes to GitHub Pages on every push to `main`. People sign in with Google and share one list, stored in Firestore (`src/state/firebase.ts`).
+
+One-time setup:
+
+1. In the Firebase console create a project, a Firestore database in production mode, and a web app. Put the web app's config in `src/state/firebaseConfig.ts`. It is not a secret.
+2. Under Authentication, enable Google sign-in and add the GitHub Pages domain to the authorized domains.
+3. Publish `firestore.rules` in the console with the real addresses filled in. Keep them out of this repo. Only those people can read or change anything.
+4. In this repo's Settings > Pages, set the source to GitHub Actions.
+
+Calendar reminders only work in the claude.ai version.
 
 Service logos: Simple Icons (CC0), SVG Logos (CC0), Devicon (MIT). Marks belong to their owners.

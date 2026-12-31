@@ -7,6 +7,7 @@ import { Settings } from './pages/Settings';
 import { Spending } from './pages/Spending';
 import { Subscriptions } from './pages/Subscriptions';
 import { open as openState } from './state/draft';
+import { needsSignIn, website } from './state/platform';
 import { useStore } from './state/store';
 
 export function App() {
@@ -25,7 +26,14 @@ export function App() {
       {connection === 'failed' && (
         <section className="card empty">
           <h1>Your saved data can’t be reached</h1>
-          <p>Nothing has been lost. Check that you are online and signed in to Claude, then reload this page.</p>
+          <p>Nothing has been lost. Check that you are online and {needsSignIn ? 'signed in' : 'signed in to Claude'}, then reload this page.</p>
+        </section>
+      )}
+      {connection === 'denied' && (
+        <section className="card empty">
+          <h1>This account can’t open the list</h1>
+          <p>Sign out and choose the Google account that was given access.</p>
+          <button type="button" className="button" onClick={() => void website().then((site) => site.leave())}>Sign out</button>
         </section>
       )}
       {(connection === 'ready' || connection === 'stale') && <Routes>

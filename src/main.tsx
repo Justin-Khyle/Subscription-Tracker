@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/bricolage-grotesque';
 import { App } from './App';
+import { SignInGate } from './components/SignIn';
 import { start } from './state/draft';
 import { StoreProvider } from './state/store';
 import './styles.css';
@@ -13,9 +14,11 @@ start(() =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <HashRouter>
-        <StoreProvider>
-          <App />
-        </StoreProvider>
+        <SignInGate>
+          <StoreProvider>
+            <App />
+          </StoreProvider>
+        </SignInGate>
       </HashRouter>
     </StrictMode>,
   ),

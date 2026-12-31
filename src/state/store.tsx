@@ -20,8 +20,8 @@ export type Dialog =
   | { kind: 'notes'; id: string }
   | null;
 
-/** loading: nothing yet. stale: showing this device's older copy. ready: live. failed: no storage. */
-export type Connection = 'loading' | 'stale' | 'ready' | 'failed';
+/** loading: nothing yet. stale: showing this device's older copy. ready: live. failed: no storage. denied: not on the list of people. */
+export type Connection = 'loading' | 'stale' | 'ready' | 'failed' | 'denied';
 
 interface Store {
   list: Subscription[];
@@ -79,7 +79,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let stop = () => {};
     let gone = false;
     const slow = window.setTimeout(() => setConnection((c) => (c === 'loading' ? 'failed' : c)), 15_000);
-    const fail = () => { if (!gone) setConnection('failed'); };
+    const fail = (e?: unknown) => { if (!gone) setConnection((e as { code?: string })?.code === 'permission-denied' ? 'denied' : 'failed'); };
     connect().then((found) => {
       if (gone) return;
       if (!found) return fail();

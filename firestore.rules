@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Who can use the shared list. Put the real Google addresses, in lower case, in the copy you
+// publish in the Firebase console, not in this public repo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['first@example.com', 'second@example.com'];
+    }
+    match /subscriptions/{id} { allow read, write: if allowed(); }
+    match /settings/{id} { allow read, write: if allowed(); }
+  }
+}

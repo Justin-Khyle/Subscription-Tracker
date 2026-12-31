@@ -3,13 +3,24 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { Toggle } from '../components/ui';
 import { fromJson, toCsv, toJson } from '../domain/backup';
 import { inSync, wantsEvent } from '../domain/calendar';
-import { capability, type Downloads } from '../state/platform';
+import { capability, hosted, needsSignIn, website, type Downloads } from '../state/platform';
 import { calendarAvailable, useStore } from '../state/store';
+
+// Outside claude.ai the browser saves files itself.
+const browserDownloads: Downloads = {
+  async save({ filename, data }) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([data]));
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  },
+};
 
 export function Settings() {
   const { list, today, dispatch, notify, calendarOn, setCalendar, retryCalendar, calendarBusy, calendarError } = useStore();
-  const [downloads, setDownloads] = useState<Downloads | null>(null);
-  useEffect(() => { capability<Downloads>('downloads').then(setDownloads, () => {}); }, []);
+  const [downloads, setDownloads] = useState<Downloads | null>(hosted() ? null : browserDownloads);
+  useEffect(() => { if (hosted()) capability<Downloads>('downloads').then(setDownloads, () => {}); }, []);
 
   const tracked = list.filter((s) => wantsEvent(s, true)).length;
   const done = list.filter((s) => s.calendar && inSync(s, true)).length;
@@ -39,11 +50,11 @@ export function Settings() {
       <header className="page-header">
         <div>
           <h1>Settings</h1>
-          <p>Reminders that reach you, and a copy of your data.</p>
+          <p>{needsSignIn ? 'Who can see this list, and a copy of your data.' : 'Reminders that reach you, and a copy of your data.'}</p>
         </div>
       </header>
 
-      <section className="card">
+      {!needsSignIn && <section className="card">
         <div className="row between gap">
           <h2>Google Calendar reminders</h2>
           {calendarAvailable() && <Toggle checked={calendarOn} label="Google Calendar reminders" onChange={(on) => void setCalendar(on)} />}
@@ -57,7 +68,15 @@ export function Settings() {
         </div>
         {!calendarBusy && (calendarError || outstanding > 0) && <button type="button" className="button secondary start" onClick={retryCalendar}>Retry calendar update</button>}
         <p className="muted">Turning this off removes the events it added. It never touches your other events.</p>
-      </section>
+      </section>}
+
+      {needsSignIn && (
+        <section className="card">
+          <h2>Shared list</h2>
+          <p>Everyone with access sees and edits the same subscriptions and budget.</p>
+          <button type="button" className="button secondary start" onClick={() => void website().then((site) => site.leave())}>Sign out on this device</button>
+        </section>
+      )}
 
       <section className="card">
         <h2>Your data</h2>

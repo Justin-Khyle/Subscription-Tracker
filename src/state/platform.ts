@@ -1,8 +1,9 @@
 // Where data lives and what the page may do. Hosted on claude.ai the app uses its private
-// synced database, the owner's Google Calendar and file saving. Run anywhere else
-// (npm run dev) it falls back to this browser's localStorage.
+// synced database, the owner's Google Calendar and file saving. The website build signs in
+// with Google and uses Firestore. Anything else (npm run dev) keeps data in this browser.
 import { restore } from '../domain/saved';
 import type { Subscription } from '../domain/types';
+import { firebaseConfig } from './firebaseConfig';
 
 interface Snap { id: string; data(): Record<string, unknown> | undefined }
 interface Doc { set(data: object): Promise<void>; delete(): Promise<void>; onSnapshot(next: (s: Snap) => void, error: (e: unknown) => void): () => void }
@@ -19,23 +20,30 @@ declare global {
 }
 
 export const hosted = () => Boolean(window.claude?.use);
+// The mode check comes first so the claude.ai build drops Firebase entirely.
+export const needsSignIn = import.meta.env.MODE === 'web' && firebaseConfig !== null;
+export const website = () => {
+  if (import.meta.env.MODE !== 'web') throw new Error('Website build only');
+  return import('./firebase');
+};
+
 export const capability = async <T,>(name: string) => ((await window.claude?.use(name)) ?? null) as T | null;
 
 export interface Settings { calendar: boolean; budgetCents?: number }
 
-function readSettings(value: Record<string, unknown> | undefined): Settings {
+export function readSettings(value: Record<string, unknown> | undefined): Settings {
   const budget = value?.budgetCents;
   return { calendar: value?.calendar === true, ...(typeof budget === 'number' && budget > 0 && { budgetCents: budget }) };
 }
 
 export interface Backend {
   /** `confirmed` is false while the list may be an older copy kept on this device. */
-  subscribe(onList: (list: Subscription[], confirmed: boolean) => void, onSettings: (s: Settings) => void, onError: () => void): () => void;
+  subscribe(onList: (list: Subscription[], confirmed: boolean) => void, onSettings: (s: Settings) => void, onError: (e?: unknown) => void): () => void;
   save(id: string, value: Subscription | null): Promise<void>;
   saveSettings(s: Settings): Promise<void>;
 }
 
-const plans = (values: unknown[]) => restore(values) ?? [];
+export const plans = (values: unknown[]) => restore(values) ?? [];
 
 function cloud(db: Db): Backend {
   return {
@@ -85,6 +93,7 @@ function local(): Backend {
 }
 
 export async function connect(): Promise<Backend | null> {
+  if (needsSignIn) return (await website()).backend();
   if (!hosted()) return local();
   const db = await capability<Db>('db');
   // Never fall back to browser storage here: plans saved there would look synced but be lost.
