@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Detail } from './pages/Detail';
 import { Settings } from './pages/Settings';
+import { Spending } from './pages/Spending';
 import { Subscriptions } from './pages/Subscriptions';
 import { open as openState } from './state/draft';
 import { useStore } from './state/store';
@@ -31,6 +32,7 @@ export function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/subscriptions" element={<Subscriptions />} />
         <Route path="/subscriptions/:id" element={<Detail />} />
+        <Route path="/spending" element={<Spending />} />
         <Route path="/preferences" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>}

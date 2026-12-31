@@ -1,5 +1,6 @@
 import { CalendarDays, Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { Budget } from '../components/Budget';
 import { PieChart } from '../components/PieChart';
 import { RenewalChip, ServiceTile } from '../components/ui';
 import { sliceColor } from '../domain/colors';
@@ -43,7 +44,7 @@ export function Dashboard() {
       </header>
 
       <div className="stats">
-        <section className="card tinted"><h3>Total monthly spend</h3><p className="figure large">{formatCents(t.monthlyCents)}</p><p className="muted">{t.activeCount} active plan{t.activeCount === 1 ? '' : 's'} · normalized to a monthly cost</p></section>
+        <section className="card tinted"><h3>Total monthly spend</h3><p className="figure large">{formatCents(t.monthlyCents)}</p><p className="muted">{t.activeCount} active plan{t.activeCount === 1 ? '' : 's'} · normalized to a monthly cost</p><Budget /></section>
         <section className="card"><h3>Yearly projection</h3><p className="figure">{formatCents(t.yearlyCents)}</p><p className="muted">Based on your current active plans</p></section>
         <section className="card"><h3>Due in the next 7 days</h3><p className="figure">{formatCents(dueCents)}</p><p className="muted">Renewals and trials that start charging</p></section>
       </div>

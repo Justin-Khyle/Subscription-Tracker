@@ -16,6 +16,7 @@ export type Dialog =
   | { kind: 'form'; serviceId?: string; name?: string; editId?: string }
   | { kind: 'confirm'; id: string; to: 'paused' | 'cancelled' | 'deleted' }
   | { kind: 'calendar' }
+  | { kind: 'budget' }
   | { kind: 'notes'; id: string }
   | null;
 
@@ -32,6 +33,8 @@ interface Store {
   open: (dialog: Dialog) => void;
   notice: string;
   notify: (message: string) => void;
+  budgetCents: number | undefined;
+  setBudget: (cents: number | undefined) => Promise<void>;
   calendarOn: boolean;
   setCalendar: (on: boolean) => Promise<void>;
   retryCalendar: () => void;
@@ -199,22 +202,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void runCalendar();
   }, [runCalendar]);
 
-  const setCalendar = useCallback(async (on: boolean) => {
-    if (now.current.connection !== 'ready' || !backend.current) return notify('Still connecting to your saved data. Try again in a moment.');
-    try {
-      await backend.current.saveSettings({ calendar: on });
-    } catch {
-      return notify('That setting could not be saved. Check your connection and try again.');
+  const updateSettings = useCallback(async (changes: Partial<Settings>) => {
+    if (now.current.connection !== 'ready' || !backend.current) {
+      notify('Still connecting to your saved data. Try again in a moment.');
+      return false;
     }
-    now.current.settings = { calendar: on };
-    setSettings({ calendar: on });
+    // Round-tripping drops undefined, which is how a budget is removed.
+    const next: Settings = JSON.parse(JSON.stringify({ ...now.current.settings, ...changes }));
+    try {
+      await backend.current.saveSettings(next);
+    } catch {
+      notify('That setting could not be saved. Check your connection and try again.');
+      return false;
+    }
+    now.current.settings = next;
+    setSettings(next);
+    return true;
+  }, []);
+
+  const setCalendar = useCallback(async (on: boolean) => {
+    if (!(await updateSettings({ calendar: on }))) return;
     setCalendarError('');
     queueAll();
-  }, [queueAll]);
+  }, [updateSettings, queueAll]);
+
+  const setBudget = useCallback(async (budgetCents: number | undefined) => {
+    if (await updateSettings({ budgetCents })) notify(budgetCents === undefined ? 'Budget removed.' : 'Budget saved.');
+  }, [updateSettings]);
 
   const value = useMemo(
-    () => ({ list, today, connection, dispatch, dialog, open, notice, notify, calendarOn: settings.calendar, setCalendar, retryCalendar: queueAll, calendarBusy, calendarError }),
-    [list, today, connection, dispatch, dialog, open, notice, settings, setCalendar, queueAll, calendarBusy, calendarError],
+    () => ({ list, today, connection, dispatch, dialog, open, notice, notify, budgetCents: settings.budgetCents, setBudget, calendarOn: settings.calendar, setCalendar, retryCalendar: queueAll, calendarBusy, calendarError }),
+    [list, today, connection, dispatch, dialog, open, notice, settings, setBudget, setCalendar, queueAll, calendarBusy, calendarError],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

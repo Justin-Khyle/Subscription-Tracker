@@ -1,4 +1,4 @@
-import { Layers, LayoutDashboard, Settings } from 'lucide-react';
+import { ChartColumn, Layers, LayoutDashboard, Settings } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { useStore } from '../state/store';
@@ -21,6 +21,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <nav aria-label="Main">
           <NavLink to="/" end><LayoutDashboard size={20} aria-hidden="true" /> Dashboard</NavLink>
           <NavLink to="/subscriptions"><Layers size={20} aria-hidden="true" /> Subscriptions</NavLink>
+          <NavLink to="/spending"><ChartColumn size={20} aria-hidden="true" /> Spending</NavLink>
           <NavLink to="/preferences"><Settings size={20} aria-hidden="true" /> Settings</NavLink>
         </nav>
       </aside>

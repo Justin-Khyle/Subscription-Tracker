@@ -21,7 +21,12 @@ declare global {
 export const hosted = () => Boolean(window.claude?.use);
 export const capability = async <T,>(name: string) => ((await window.claude?.use(name)) ?? null) as T | null;
 
-export interface Settings { calendar: boolean }
+export interface Settings { calendar: boolean; budgetCents?: number }
+
+function readSettings(value: Record<string, unknown> | undefined): Settings {
+  const budget = value?.budgetCents;
+  return { calendar: value?.calendar === true, ...(typeof budget === 'number' && budget > 0 && { budgetCents: budget }) };
+}
 
 export interface Backend {
   /** `confirmed` is false while the list may be an older copy kept on this device. */
@@ -37,7 +42,7 @@ function cloud(db: Db): Backend {
     subscribe(onList, onSettings, onError) {
       const stops = [
         db.collection('subscriptions').onSnapshot((snap) => onList(plans(snap.docs.map((d) => d.data())), !snap.metadata.fromCache), onError),
-        db.doc('settings/main').onSnapshot((snap) => onSettings({ calendar: snap.data()?.calendar === true }), onError),
+        db.doc('settings/main').onSnapshot((snap) => onSettings(readSettings(snap.data())), onError),
       ];
       return () => stops.forEach((stop) => stop());
     },
@@ -50,16 +55,18 @@ const KEY = 'subscription-tracker:v1';
 
 function local(): Backend {
   let list: Subscription[] = [];
+  let settings: Settings = { calendar: false };
   let emit = () => {};
   try {
     list = plans(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
+    settings = { ...readSettings(JSON.parse(localStorage.getItem(`${KEY}:settings`) ?? '{}')), calendar: false };
   } catch {
     // Broken or blocked storage: start empty.
   }
   return {
     subscribe(onList, onSettings) {
       emit = () => onList(list, true);
-      onSettings({ calendar: false });
+      onSettings(settings);
       emit();
       return () => { emit = () => {}; };
     },
@@ -70,7 +77,10 @@ function local(): Backend {
       list = next;
       emit();
     },
-    async saveSettings() {},
+    async saveSettings(s) {
+      localStorage.setItem(`${KEY}:settings`, JSON.stringify(s));
+      settings = s;
+    },
   };
 }
 

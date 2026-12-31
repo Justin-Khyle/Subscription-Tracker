@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useStore } from '../state/store';
+import { BudgetDialog } from './Budget';
 import { CalendarDialog } from './CalendarDialog';
 import { ServicePicker } from './ServicePicker';
 import { SubscriptionForm } from './SubscriptionForm';
@@ -14,6 +15,7 @@ export function Dialogs() {
     case 'form': return <SubscriptionForm serviceId={dialog.serviceId} name={dialog.name} editId={dialog.editId} />;
     case 'confirm': return <Confirm id={dialog.id} to={dialog.to} />;
     case 'calendar': return <CalendarDialog />;
+    case 'budget': return <BudgetDialog />;
     case 'notes': return <Notes id={dialog.id} />;
     default: return null;
   }

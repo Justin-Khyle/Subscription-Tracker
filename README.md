@@ -8,6 +8,7 @@ Justin's personal subscription tracker. It grew out of **Subscriptions = Opps**,
 - Saved in a private synced database on claude.ai instead of one browser
 - Renewal reminders through Google Calendar (popup and email)
 - Weekly, 3-month and 6-month billing, more services and categories
+- A monthly budget, and a Spending page with real charges for the next 12 months
 - Delete, backup, restore and CSV export
 - Trials about to charge show under upcoming renewals, and survive a pause
 
