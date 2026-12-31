@@ -8,6 +8,7 @@ import { formatDate, monthName, relativeDays } from '../domain/dates';
 import { formatCents } from '../domain/money';
 import { CYCLES, hasUpcomingDate, monthlyCents, priceStory, yearlyCents } from '../domain/subscriptions';
 import type { Status } from '../domain/types';
+import { needsSignIn } from '../state/platform';
 import { useStore } from '../state/store';
 
 export function Detail() {
@@ -92,6 +93,11 @@ export function Detail() {
             )}
           </section>
           <section>
+            <h2>Payment card</h2>
+            <p>{s.card ? `Card ending in ${s.card}` : 'No card added yet.'}</p>
+            <button type="button" className="button secondary" onClick={() => open({ kind: 'form', editId: s.id })}>{s.card ? 'Change card' : 'Add card'}</button>
+          </section>
+          <section>
             <h2>Notes</h2>
             <p>{s.notes || 'No notes yet.'}</p>
             <button type="button" className="button secondary" onClick={() => open({ kind: 'notes', id: s.id })}>Edit notes</button>
@@ -121,7 +127,7 @@ export function Detail() {
                     </select>
                   </label>
                   {s.reminderOn && <RenewalChip s={s} today={today} />}
-                  <p className="muted">{calendarOn ? 'Sent through your Google Calendar.' : <>Shown only in this app. <Link to="/preferences" className="inline-link">Get them on your phone</Link></>}</p>
+                  <p className="muted">{needsSignIn ? 'Sent by email in the morning.' : calendarOn ? 'Sent through your Google Calendar.' : <>Shown only in this app. <Link to="/preferences" className="inline-link">Get them on your phone</Link></>}</p>
                 </>
               ) : (
                 <><h2>{s.status === 'paused' ? 'Reminders paused' : 'Reminders off'}</h2><p>Restore tracking to receive renewal reminders again.</p></>

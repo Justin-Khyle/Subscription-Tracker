@@ -28,7 +28,7 @@ export function Subscriptions() {
 
   const due = dueWithin(list, today, 7);
   const rows = (week ? due : list)
-    .filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase()) || (query.trim() && s.card?.includes(query.trim())))
     .filter((s) => !category || s.category === category)
     .filter((s) => !status || s.status === status)
     .sort((a, b) => {
@@ -62,7 +62,7 @@ export function Subscriptions() {
       </section>
 
       <div className="toolbar">
-        <label className="field search"><span>Search subscriptions</span><input type="search" value={query} placeholder="Search by service name" onChange={(e) => set('q', e.target.value)} /></label>
+        <label className="field search"><span>Search subscriptions</span><input type="search" value={query} placeholder="Search by name or card digits" onChange={(e) => set('q', e.target.value)} /></label>
         <label className="field"><span>Sort by</span>
           <select value={sort} onChange={(e) => set('sort', e.target.value === 'renewal' ? '' : e.target.value)}>
             <option value="renewal">Next renewal</option>
@@ -107,7 +107,7 @@ export function Subscriptions() {
               <li key={s.id} className="table-row">
                 <Link to={`/subscriptions/${s.id}`} className="row gap cell-service">
                   <ServiceTile name={s.name} />
-                  <span><strong>{s.name}</strong><br /><span className="muted">{s.category}</span></span>
+                  <span><strong>{s.name}</strong><br /><span className="muted">{s.category}{s.card && ` · Card ${s.card}`}</span></span>
                 </Link>
                 <span className="cell-cost"><strong>{formatCents(yearly ? yearlyCents(s) : monthlyCents(s))}</strong><br /><span className="muted">per {yearly ? 'year' : 'month'}</span></span>
                 <span className="cell-renewal"><RenewalChip s={s} today={today} /></span>

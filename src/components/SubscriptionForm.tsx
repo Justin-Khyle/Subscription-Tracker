@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { useNavigate } from 'react-router';
 import { CATEGORIES, SERVICES } from '../domain/catalog';
 import { formatCents, parsePrice } from '../domain/money';
-import { CYCLES, fromDraft, monthlyCents, latestRenewal, validateDraft } from '../domain/subscriptions';
+import { CYCLES, fromDraft, lastFour, monthlyCents, latestRenewal, validateDraft } from '../domain/subscriptions';
 import type { Cycle, Draft, DraftErrors, Subscription } from '../domain/types';
 import { open as openState, resumed, takeDraft } from '../state/draft';
 import { useStore } from '../state/store';
@@ -13,13 +13,13 @@ function initialDraft(existing?: Subscription, serviceId?: string, name = ''): D
   if (existing) {
     return {
       name: existing.name, price: (existing.priceCents / 100).toFixed(2), cycle: existing.cycle, category: existing.category,
-      nextRenewal: existing.nextRenewal, reminderDays: existing.reminderDays, notes: existing.notes, trial: existing.status === 'trial',
+      nextRenewal: existing.nextRenewal, reminderDays: existing.reminderDays, notes: existing.notes, card: existing.card ?? '', trial: existing.status === 'trial',
     };
   }
   const service = SERVICES.find((s) => s.id === serviceId);
   return {
     name: service?.name ?? name, price: '', cycle: 'monthly',
-    category: service?.category ?? '', nextRenewal: '', reminderDays: 3, notes: '', trial: false,
+    category: service?.category ?? '', nextRenewal: '', reminderDays: 3, notes: '', card: '', trial: false,
   };
 }
 
@@ -106,6 +106,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
             Free trial (the date above is when billing starts)
           </label>
         )}
+        {field('card', 'Card ending in (optional)', (p) => <input {...p} inputMode="numeric" autoComplete="off" value={draft.card ?? ''} onChange={(e) => set('card', lastFour(e.target.value))} placeholder="Last 4 digits" />)}
         {field('notes', 'Notes (optional)', (p) => <input {...p} value={draft.notes} maxLength={400} onChange={(e) => set('notes', e.target.value)} placeholder="Review this plan before the next renewal." />)}
         {Object.keys(errors).length > 0 && <p className="error" role="alert">Complete the highlighted details to save.</p>}
         <div className="actions">

@@ -30,6 +30,8 @@ export interface Subscription {
   reminderDays: number;
   notes: string;
   history: Charge[]; // oldest first
+  /** Last 4 digits of the card it is billed to. Never more than that. */
+  card?: string;
   /** Set while a free trial is paused or cancelled, so undoing it brings the trial back. */
   trialEnds?: string;
   calendar?: CalendarLink;
@@ -44,6 +46,7 @@ export interface Draft {
   nextRenewal: string;
   reminderDays: number;
   notes: string;
+  card?: string;
   trial: boolean;
 }
 
