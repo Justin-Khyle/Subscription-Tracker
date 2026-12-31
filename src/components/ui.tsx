@@ -16,6 +16,10 @@ export function ServiceTile({ name, large }: { name: string; large?: boolean }) 
   );
 }
 
+const BLOCKS = ['#ffb3a1', '#a5c8ff', '#b8ecc4', '#ffd9a0', '#e3c1ff'];
+/** Background for the nth colored block. Always paired with dark text. */
+export const blockColor = (i: number) => BLOCKS[i % BLOCKS.length];
+
 export const STATUS_LABEL: Record<Status, string> = { active: 'Active', paused: 'Paused', cancelled: 'Cancelled', trial: 'Trial' };
 
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {

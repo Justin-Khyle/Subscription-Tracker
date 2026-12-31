@@ -2,9 +2,9 @@ import { ArrowUpRight, ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ReminderOptions } from '../components/SubscriptionForm';
-import { ServiceTile, STATUS_LABEL, Toggle } from '../components/ui';
+import { blockColor, ServiceTile, STATUS_LABEL, Toggle } from '../components/ui';
 import { serviceFor } from '../domain/catalog';
-import { formatDate, monthName, relativeDays } from '../domain/dates';
+import { formatDate, formatShort, monthName, relativeDays } from '../domain/dates';
 import { formatCents } from '../domain/money';
 import { CYCLES, hasUpcomingDate, isLifetime, monthlyCents, priceStory } from '../domain/subscriptions';
 import { needsSignIn } from '../state/platform';
@@ -47,14 +47,18 @@ export function Detail() {
         <button type="button" className="button" onClick={edit}>Edit</button>
       </header>
 
+      <div className="blocks pair">
+        <div className="block" style={{ background: blockColor(0) }}>
+          <h2>{lifetime ? 'Lifetime' : 'Price'}</h2>
+          <p><strong className="amount">{s.priceCents ? formatCents(s.priceCents) : 'Free'}</strong>{lifetime ? (s.priceCents ? 'Paid once' : 'Nothing to pay') : `per ${per}${s.cycle === 'monthly' ? '' : `, ${formatCents(monthlyCents(s))} a month on average`}`}</p>
+        </div>
+        <div className="block" style={{ background: blockColor(1) }}>
+          <h2>{s.status === 'trial' ? 'Trial ends' : 'Renews'}</h2>
+          <p><strong className="amount">{live ? formatShort(s.nextRenewal) : lifetime ? 'Never' : STATUS_LABEL[s.status]}</strong>{live ? `${s.nextRenewal.slice(0, 4)}, ${relativeDays(today, s.nextRenewal).toLowerCase()}` : lifetime ? 'No reminders needed' : 'Not counted in your spending'}</p>
+        </div>
+      </div>
+
       <dl>
-        <Fact label="Price">
-          {lifetime ? (s.priceCents ? `${formatCents(s.priceCents)}, paid once` : 'Free') : `${formatCents(s.priceCents)} per ${per}`}
-          {!lifetime && s.cycle !== 'monthly' && <span className="muted">{formatCents(monthlyCents(s))} a month on average</span>}
-        </Fact>
-        <Fact label={s.status === 'trial' ? 'Trial ends' : 'Renews'}>
-          {lifetime ? 'Never, this is a lifetime plan' : live ? <>{formatDate(s.nextRenewal)}<span className="muted">{relativeDays(today, s.nextRenewal)}</span></> : STATUS_LABEL[s.status]}
-        </Fact>
         {live && (
           <Fact label="Reminder">
             <div className="row gap">

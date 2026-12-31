@@ -34,6 +34,7 @@ const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
 
 export const formatDate = (iso: string) => format(iso, { month: 'short', day: 'numeric', year: 'numeric' });
 export const formatShort = (iso: string) => format(iso, { month: 'short', day: 'numeric' });
+export const formatMonthShort = (iso: string) => format(iso, { month: 'short' });
 export const formatMonth = (iso: string) => format(iso, { month: 'long', year: 'numeric' });
 export const monthName = (iso: string) => format(iso, { month: 'long' });
 

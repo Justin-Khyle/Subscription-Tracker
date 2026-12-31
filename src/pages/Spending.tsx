@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Budget } from '../components/Budget';
-import { ServiceTile } from '../components/ui';
+import { blockColor, ServiceTile } from '../components/ui';
 import { formatDate, formatMonth, formatShort } from '../domain/dates';
 import { axisTop, byCategory, forecast } from '../domain/forecast';
 import { formatCents } from '../domain/money';
@@ -38,9 +38,14 @@ export function Spending() {
         </section>
       ) : (
         <>
+          <div className="blocks">
+            <div className="block" style={{ background: blockColor(0) }}><h2>Next 12 months</h2><p><strong className="amount">{formatCents(total)}</strong>{formatCents(Math.round(total / 12))} a month on average</p></div>
+            <div className="block" style={{ background: blockColor(1) }}><h2>Most expensive month</h2><p><strong className="amount">{formatCents(peak.totalCents)}</strong>{uneven ? formatMonth(peak.month) : 'Every month is the same'}</p></div>
+            <div className="block outline"><h2>Monthly budget</h2><Budget /></div>
+          </div>
           <section className="card">
-            <h2>{formatCents(total)} over 12 months</h2>
-            <p>{uneven ? `${formatMonth(peak.month)} is the most expensive at ${formatCents(peak.totalCents)}.` : 'Every month costs the same.'} Select a month to see its charges.</p>
+            <h2>Month by month</h2>
+            <p className="muted">Select a month to see its charges.</p>
             <div className="bars">
               <div className="bars-axis" aria-hidden="true"><span>{whole(top)}</span><span>{whole(top / 2)}</span><span>$0</span></div>
               <div className="bars-plot">
@@ -82,7 +87,6 @@ export function Spending() {
               ) : <p>No charges this month.</p>}
             </section>
             <div className="side">
-              <section className="card"><h2>Monthly budget</h2><Budget /></section>
               {categories.length > 0 && (
                 <section className="card">
                   <h2>By category</h2>

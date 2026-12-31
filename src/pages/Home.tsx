@@ -1,11 +1,11 @@
 import { Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ServiceTile, STATUS_LABEL } from '../components/ui';
+import { blockColor } from '../components/ui';
 import { formatDate, formatShort, relativeDays } from '../domain/dates';
 import { formatCents } from '../domain/money';
-import { arrange, ARRANGEMENTS, type Arrangement } from '../domain/arrange';
-import { CYCLES, dueWithin, hasUpcomingDate, isLifetime, reminderDue, totals } from '../domain/subscriptions';
+import { arrange, ARRANGEMENTS, type Arrangement, type Group } from '../domain/arrange';
+import { CYCLES, dueWithin, isLifetime, reminderDue, totals } from '../domain/subscriptions';
 import type { Subscription } from '../domain/types';
 import { useStore } from '../state/store';
 
@@ -53,7 +53,7 @@ export function Home() {
 
   const t = totals(list);
   const next = dueWithin(list, today, 3650)[0];
-  const groups = arrange(list, { by, query, category });
+  const shown = arrange(list, { by, query, category });
 
   return (
     <>
@@ -78,14 +78,24 @@ export function Home() {
       </div>
       {category && <button type="button" className="button secondary start" onClick={() => show({ category: '' })} aria-label={`Stop showing only ${category}`}>{category} <X size={16} aria-hidden="true" /></button>}
 
-      {groups.map((g) => (
-        <section key={g.title} className="group">
-          {g.title && <h2>{g.title}</h2>}
-          <ul>{g.plans.map((s) => <li key={s.id}><Row s={s} today={today} showCard={by === 'account'} /></li>)}</ul>
-        </section>
-      ))}
+      {shown.columns.length > 0 && (
+        <div className="blocks">
+          {shown.columns.map((g, i) => (
+            <section key={g.title}>
+              <div className={`block ${g.missing ? 'outline' : ''}`} style={{ background: g.missing ? undefined : blockColor(i) }}>
+                <h2><Address text={g.title} /></h2>
+                <p><strong className="amount">{formatCents(g.cents)}</strong>{caption(g, by)}</p>
+              </div>
+              <Plans plans={g.plans} today={today} />
+            </section>
+          ))}
+        </div>
+      )}
+      {shown.list.length > 0 && <Plans plans={shown.list} today={today} />}
+      <Strip title="Lifetime" plans={shown.lifetime} />
+      <Strip title="Paused or cancelled" plans={shown.stopped} />
       <div role="status" className="plain-status">
-        {!groups.length && (
+        {!shown.columns.length && !shown.list.length && !shown.lifetime.length && !shown.stopped.length && (
           <div className="empty">
             <h2>No matches</h2>
             <button type="button" className="button secondary" onClick={() => show({ query: '', category: '' })}>Show everything</button>
@@ -96,18 +106,42 @@ export function Home() {
   );
 }
 
-function Row({ s, today, showCard }: { s: Subscription; today: string; showCard: boolean }) {
-  const live = hasUpcomingDate(s);
-  const soon = reminderDue(s, today);
-  const sameYear = s.nextRenewal.slice(0, 4) === today.slice(0, 4);
-  // Within a year a month and day are enough; anything later needs its year.
-  const date = sameYear || s.nextRenewal.slice(0, 7) < `${Number(today.slice(0, 4)) + 1}${today.slice(4, 7)}` ? formatShort(s.nextRenewal) : formatDate(s.nextRenewal);
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+function caption(g: Group, by: Arrangement) {
+  if (by === 'renewal') return count(g.plans.length, 'renewal');
+  const billed = g.plans.filter((s) => !isLifetime(s)).length;
+  return billed ? `a year for ${count(billed, 'plan')}` : 'Lifetime only';
+}
+
+/** Lets a long address wrap before the @ instead of in the middle of a word. */
+function Address({ text }: { text: string }) {
+  const at = text.indexOf('@');
+  return at < 0 ? text : <>{text.slice(0, at)}<wbr />{text.slice(at)}</>;
+}
+
+function Plans({ plans, today }: { plans: Subscription[]; today: string }) {
   return (
-    <Link to={`/subscriptions/${s.id}`} className="plan">
-      <ServiceTile name={s.name} />
-      <span className="plan-name"><strong>{s.name}</strong>{(s.account || s.card) && <span className="muted">{s.account && !showCard ? <>{s.account.split('@')[0]}<wbr />@{s.account.split('@')[1]}</> : s.card && `Card ${s.card}`}</span>}</span>
-      <span className={`plan-date${soon ? ' soon' : ''}`}>{live ? <>{s.status === 'trial' && 'Trial ends '}{soon ? relativeDays(today, s.nextRenewal) : date}</> : isLifetime(s) ? '' : STATUS_LABEL[s.status]}</span>
-      <span className="plan-price"><strong>{s.priceCents ? formatCents(s.priceCents) : 'Free'}</strong><span className="muted">{isLifetime(s) ? (s.priceCents ? 'paid once' : '') : `per ${CYCLES[s.cycle].per}`}</span></span>
-    </Link>
+    <ul>
+      {plans.map((s) => {
+        const soon = reminderDue(s, today);
+        // Within a year a month and day are enough; anything later needs its year.
+        const near = s.nextRenewal.slice(0, 7) < `${Number(today.slice(0, 4)) + 1}${today.slice(4, 7)}`;
+        return (
+          <li key={s.id}>
+            <Link to={`/subscriptions/${s.id}`} className="plan">
+              <span><strong>{s.name}</strong><span className={soon ? 'soon' : 'muted'}>{isLifetime(s) ? 'Lifetime' : `${s.status === 'trial' ? 'Trial ends ' : ''}${soon ? relativeDays(today, s.nextRenewal) : near ? formatShort(s.nextRenewal) : formatDate(s.nextRenewal)}`}</span></span>
+              <span className="plan-price"><strong>{s.priceCents ? formatCents(s.priceCents) : 'Free'}</strong>{!isLifetime(s) && s.cycle !== 'yearly' && <span className="muted">per {CYCLES[s.cycle].per}</span>}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
+
+const Strip = ({ title, plans }: { title: string; plans: Subscription[] }) => plans.length > 0 && (
+  <section className="strip">
+    <h2>{title}</h2>
+    <ul>{plans.map((s) => <li key={s.id}><Link to={`/subscriptions/${s.id}`}>{s.name}</Link></li>)}</ul>
+  </section>
+);

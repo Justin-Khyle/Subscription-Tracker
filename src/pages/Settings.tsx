@@ -70,6 +70,7 @@ export function Settings() {
         <p className="muted">Turning this off removes the events it added. It never touches your other events.</p>
       </section>}
 
+      <div className="panels">
       {needsSignIn && (
         <section className="card">
           <h2>Email reminders</h2>
@@ -99,6 +100,7 @@ export function Settings() {
         </div>
         <p className="muted">Restoring updates matching subscriptions and adds missing ones. It does not delete anything.</p>
       </section>
+      </div>
     </>
   );
 }
