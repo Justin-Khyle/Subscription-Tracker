@@ -72,6 +72,13 @@ export function Settings() {
 
       {needsSignIn && (
         <section className="card">
+          <h2>Email reminders</h2>
+          <p>A reminder is emailed between 9 and 10 AM Pacific, the number of days ahead chosen for each plan. Turn it on or off for a plan on the Subscriptions page.</p>
+        </section>
+      )}
+
+      {needsSignIn && (
+        <section className="card">
           <h2>Shared list</h2>
           <p>Everyone with access sees and edits the same subscriptions and budget.</p>
           <button type="button" className="button secondary start" onClick={() => void website().then((site) => site.leave())}>Sign out on this device</button>

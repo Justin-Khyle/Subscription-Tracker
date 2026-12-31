@@ -38,6 +38,16 @@ One-time setup:
 3. Publish `firestore.rules` in the console with the real addresses filled in. Keep them out of this repo. Only those people can read or change anything.
 4. In this repo's Settings > Pages, set the source to GitHub Actions.
 
-Calendar reminders only work in the claude.ai version.
+Google Calendar reminders only work in the claude.ai version. The website uses email instead:
+
+### Email reminders
+
+`reminders/` is a Google Apps Script that reads the list each morning and emails what is due. It has to belong to the Google account that owns the Firebase project.
+
+1. At script.google.com create a project. In Project Settings, turn on "Show appsscript.json manifest file in editor".
+2. Paste in `Code.gs` and `appsscript.json`. Add anyone else to email to `ALSO_EMAIL`, only in that copy.
+3. Choose `setup` in the toolbar, click Run and approve access. A test email arrives.
+
+Changes here do not reach the script by themselves: paste the new version and run `setup` again.
 
 Service logos: Simple Icons (CC0), SVG Logos (CC0), Devicon (MIT). Marks belong to their owners.
