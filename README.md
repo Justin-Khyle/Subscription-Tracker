@@ -1,0 +1,28 @@
+# Subscription tracker
+
+Justin's personal subscription tracker. It grew out of **Subscriptions = Opps**, the CSC 642 (Human-Computer Interaction, SFSU, Fall 2026) group project by Justin Pailano, Nandha Sankar, Bryan Bernardo and Maaruf Shaikh: https://github.com/Justin-Khyle/csc642-subscriptions-opps. The design and the core rules come from there.
+
+## What changed from the class version
+
+- Starts empty: no sample data, and no made-up prices or dates filled in
+- Saved in a private synced database on claude.ai instead of one browser
+- Renewal reminders through Google Calendar (popup and email)
+- Weekly, 3-month and 6-month billing, more services and categories
+- Delete, backup, restore and CSV export
+- Trials about to charge show under upcoming renewals, and survive a pause
+
+## Working on it
+
+Needs Node.js 22.12 or newer.
+
+| Command | What it does |
+|---|---|
+| `npm install`, `npm run dev` | Runs it locally, saving to that browser only |
+| `npm test` | Checks money, date, calendar and backup rules |
+| `npm run build` | Produces one self-contained `dist/index.html`, which is the file that gets published |
+
+`src/domain` holds the rules, `src/state/platform.ts` the storage, `src/state/calendarSync.ts` the Google Calendar calls.
+
+The published page needs these capabilities: `db` (read and write limited to the owner), `mcp` for Google Calendar's `create_event` and `delete_event`, and `downloads`.
+
+Service logos: Simple Icons (CC0), SVG Logos (CC0), Devicon (MIT). Marks belong to their owners.
