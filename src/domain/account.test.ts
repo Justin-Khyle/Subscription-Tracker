@@ -19,6 +19,6 @@ describe('account address', () => {
     const full = { ...plan, account: 'someone@example.com', card: '0042' };
     expect(fromJson(toJson([full]))).toEqual([full]);
     expect(fromJson(JSON.stringify([{ ...plan, account: 5 }]))).toEqual([plan]);
-    expect(toCsv([full])).toContain('active,0042,someone@example.com,');
+    expect(toCsv([full])).toContain('active,0042,someone@example.com,https://www.netflix.com/account,');
   });
 });

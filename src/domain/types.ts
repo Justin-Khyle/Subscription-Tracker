@@ -35,6 +35,8 @@ export interface Subscription {
   card?: string;
   /** Email address the plan is signed up with. */
   account?: string;
+  /** Link to the account page, when it differs from the known one for this service. */
+  site?: string;
   /** Set while a free trial is paused or cancelled, so undoing it brings the trial back. */
   trialEnds?: string;
   calendar?: CalendarLink;
@@ -51,6 +53,7 @@ export interface Draft {
   notes: string;
   card?: string;
   account?: string;
+  site?: string;
   trial: boolean;
 }
 

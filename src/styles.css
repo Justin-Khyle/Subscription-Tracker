@@ -113,6 +113,7 @@ input[type='checkbox'] { accent-color: var(--warm); }
 .fact .link { min-height: 1.5rem; } .fact select { width: auto; min-height: 2.75rem; } .fact .toggle { margin-block: -0.625rem; }
 details summary { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; font-weight: 500; }
 details li { padding-block: 0.5rem; border-bottom: 1px solid var(--line); }
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; } .account p { flex: 1 1 14rem; overflow-wrap: anywhere; } .account .link { min-height: 1.5rem; }
 .quiet-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 
 /* Panels on Spending and Settings */

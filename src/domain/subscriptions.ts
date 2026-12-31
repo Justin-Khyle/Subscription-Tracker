@@ -1,5 +1,6 @@
 // Pure rules about subscriptions. Nothing here touches React or the browser,
 // which is what makes the money and date logic easy to test.
+import { webAddress } from './catalog';
 import { addDays, addMonths, daysBetween, dayOfMonth } from './dates';
 import { parsePrice } from './money';
 import type { Cycle, Draft, DraftErrors, Subscription } from './types';
@@ -125,6 +126,7 @@ export function validateDraft(d: Draft, list: Subscription[], today: string, edi
   else if (d.nextRenewal.length !== 10 || d.nextRenewal > latestRenewal(today)) errors.nextRenewal = 'Choose a date within the next 5 years.';
   if (d.card && !isCard(d.card)) errors.card = 'Enter the last 4 digits, or leave this blank.';
   if (d.account?.trim() && !isAccount(d.account.trim())) errors.account = 'Enter a full address, such as name@gmail.com.';
+  if (d.site?.trim() && !webAddress(d.site)) errors.site = 'Enter a web address, such as example.com/account.';
   return errors;
 }
 
@@ -152,6 +154,7 @@ export function fromDraft(d: Draft, id: string, existing?: Subscription): Subscr
     history: existing?.history ?? [],
     ...(d.account?.trim() && { account: d.account.trim() }),
     ...(d.card && { card: d.card }),
+    ...(webAddress(d.site) && { site: webAddress(d.site)! }),
     ...(!lifetime && existing?.trialEnds && { trialEnds: existing.trialEnds }),
     ...(existing?.calendar && { calendar: existing.calendar }),
   };

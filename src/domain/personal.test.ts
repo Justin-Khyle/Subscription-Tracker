@@ -71,5 +71,5 @@ describe('backups', () => {
     expect(next.map((s) => s.id)).toEqual(['netflix', 'mine', 'new']);
     expect([next[0].priceCents, next[0].calendar?.eventId]).toEqual([5, 'e']);
   });
-  it('quotes CSV cells and disarms formulas', () => expect(toCsv([plan({ name: '=1+1', notes: 'a "b", c' })]).split('\n')[1]).toContain("'=1+1,Other,15.49,Monthly,2026-11-04,active,,,\"a \"\"b\"\", c\""));
+  it('quotes CSV cells and disarms formulas', () => expect(toCsv([plan({ name: '=1+1', notes: 'a "b", c' })]).split('\n')[1]).toContain("'=1+1,Other,15.49,Monthly,2026-11-04,active,,,,\"a \"\"b\"\", c\""));
 });

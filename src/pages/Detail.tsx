@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ReminderOptions } from '../components/SubscriptionForm';
 import { blockColor, ServiceTile, STATUS_LABEL, Toggle } from '../components/ui';
-import { serviceFor } from '../domain/catalog';
+import { accountLink, serviceFor, siteName } from '../domain/catalog';
 import { formatDate, formatShort, monthName, relativeDays } from '../domain/dates';
 import { formatCents } from '../domain/money';
 import { CYCLES, hasUpcomingDate, isLifetime, monthlyCents, priceStory } from '../domain/subscriptions';
@@ -29,6 +29,7 @@ export function Detail() {
   }
 
   const service = serviceFor(s.name);
+  const site = accountLink(s);
   const live = hasUpcomingDate(s);
   const lifetime = isLifetime(s);
   const story = priceStory(s);
@@ -44,7 +45,7 @@ export function Detail() {
       </button>
       <header className="page-header">
         <div className="row gap"><ServiceTile name={s.name} large /><h1>{s.name}</h1></div>
-        <button type="button" className="button" onClick={edit}>Edit</button>
+        <button type="button" className="button secondary" onClick={edit}>Edit</button>
       </header>
 
       <div className="blocks pair">
@@ -56,6 +57,20 @@ export function Detail() {
           <h2>{s.status === 'trial' ? 'Trial ends' : 'Renews'}</h2>
           <p><strong className="amount">{live ? formatShort(s.nextRenewal) : lifetime ? 'Never' : STATUS_LABEL[s.status]}</strong>{live ? `${s.nextRenewal.slice(0, 4)}, ${relativeDays(today, s.nextRenewal).toLowerCase()}` : lifetime ? 'No reminders needed' : 'Not counted in your spending'}</p>
         </div>
+      </div>
+
+      <div className="account">
+        {site ? (
+          <>
+            <a className="button" target="_blank" rel="noreferrer" href={site}>Go to my account <ArrowUpRight size={18} aria-hidden="true" /></a>
+            <p className="muted">Opens {siteName(site)}.{s.account && ` Sign in with ${s.account}.`} <button type="button" className="link" onClick={edit}>Change link</button></p>
+          </>
+        ) : (
+          <>
+            <button type="button" className="button secondary" onClick={edit}>Add account link</button>
+            <p className="muted">Save the page where you sign in to {s.name}, and it will open from here.</p>
+          </>
+        )}
       </div>
 
       <dl>

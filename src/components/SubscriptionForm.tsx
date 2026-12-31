@@ -1,7 +1,7 @@
 // One form for adding (blank or pre-filled) and editing.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { CATEGORIES, SERVICES } from '../domain/catalog';
+import { accountLink, CATEGORIES, SERVICES, siteName } from '../domain/catalog';
 import { formatCents, parsePrice } from '../domain/money';
 import { CYCLES, fromDraft, isLifetime, lastFour, monthlyCents, latestRenewal, validateDraft } from '../domain/subscriptions';
 import type { Cycle, Draft, DraftErrors, Subscription } from '../domain/types';
@@ -13,13 +13,13 @@ function initialDraft(existing?: Subscription, serviceId?: string, name = ''): D
   if (existing) {
     return {
       name: existing.name, price: (existing.priceCents / 100).toFixed(2), cycle: existing.cycle, category: existing.category,
-      nextRenewal: isLifetime(existing) ? '' : existing.nextRenewal, reminderDays: existing.reminderDays, notes: existing.notes, card: existing.card ?? '', account: existing.account ?? '', trial: existing.status === 'trial',
+      nextRenewal: isLifetime(existing) ? '' : existing.nextRenewal, reminderDays: existing.reminderDays, notes: existing.notes, card: existing.card ?? '', account: existing.account ?? '', site: existing.site ?? '', trial: existing.status === 'trial',
     };
   }
   const service = SERVICES.find((s) => s.id === serviceId);
   return {
     name: service?.name ?? name, price: '', cycle: 'monthly',
-    category: service?.category ?? '', nextRenewal: '', reminderDays: 3, notes: '', card: '', account: '', trial: false,
+    category: service?.category ?? '', nextRenewal: '', reminderDays: 3, notes: '', card: '', account: '', site: '', trial: false,
   };
 }
 
@@ -71,6 +71,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
   );
 
   const accounts = [...new Set(list.flatMap((s) => s.account ?? []))].sort();
+  const known = accountLink({ name: draft.name });
   const cents = parsePrice(draft.price);
   const lifetime = isLifetime(draft);
 
@@ -110,6 +111,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
         )}
         {field('account', 'Gmail used (optional)', (p) => <input {...p} type="email" autoComplete="off" list="accounts" maxLength={100} value={draft.account ?? ''} onChange={(e) => set('account', e.target.value)} placeholder="name@gmail.com" />)}
         <datalist id="accounts">{accounts.map((a) => <option key={a} value={a} />)}</datalist>
+        {field('site', 'Account link (optional)', (p) => <input {...p} type="url" autoComplete="off" maxLength={300} value={draft.site ?? ''} onChange={(e) => set('site', e.target.value)} placeholder={known ? `Leave blank to use ${siteName(known)}` : 'Paste the page where you sign in'} />)}
         {field('card', 'Card ending in (optional)', (p) => <input {...p} inputMode="numeric" autoComplete="off" value={draft.card ?? ''} onChange={(e) => set('card', lastFour(e.target.value))} placeholder="Last 4 digits" />)}
         {field('notes', 'Notes (optional)', (p) => <input {...p} value={draft.notes} maxLength={400} onChange={(e) => set('notes', e.target.value)} placeholder="Review this plan before the next renewal." />)}
         {Object.keys(errors).length > 0 && <p className="error" role="alert">Complete the highlighted details to save.</p>}
