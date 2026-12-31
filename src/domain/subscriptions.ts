@@ -95,6 +95,8 @@ export function priceStory(s: Subscription) {
 
 export const isCard = (v: unknown) => typeof v === 'string' && /^\d{4}$/.test(v);
 
+export const isAccount = (v: unknown) => typeof v === 'string' && v.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
 /** Keeps only 4 digits, so a whole card number pasted by mistake is never stored. */
 export function lastFour(text: string) {
   const digits = text.replace(/\D/g, '');
@@ -122,6 +124,7 @@ export function validateDraft(d: Draft, list: Subscription[], today: string, edi
   // Length is checked too: a six-digit year would sort wrongly as text.
   else if (d.nextRenewal.length !== 10 || d.nextRenewal > latestRenewal(today)) errors.nextRenewal = 'Choose a date within the next 5 years.';
   if (d.card && !isCard(d.card)) errors.card = 'Enter the last 4 digits, or leave this blank.';
+  if (d.account?.trim() && !isAccount(d.account.trim())) errors.account = 'Enter a full address, such as name@gmail.com.';
   return errors;
 }
 
@@ -147,6 +150,7 @@ export function fromDraft(d: Draft, id: string, existing?: Subscription): Subscr
     reminderDays: d.reminderDays,
     notes: d.notes.trim(),
     history: existing?.history ?? [],
+    ...(d.account?.trim() && { account: d.account.trim() }),
     ...(d.card && { card: d.card }),
     ...(!lifetime && existing?.trialEnds && { trialEnds: existing.trialEnds }),
     ...(existing?.calendar && { calendar: existing.calendar }),

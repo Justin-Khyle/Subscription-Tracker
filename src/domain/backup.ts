@@ -24,6 +24,6 @@ const cell = (value: string | number) => {
 
 export const toCsv = (list: Subscription[]) =>
   [
-    ['Name', 'Category', 'Price (USD)', 'Billing cycle', 'Next renewal', 'Status', 'Card', 'Notes'],
-    ...list.map((s) => [s.name, s.category, (s.priceCents / 100).toFixed(2), CYCLES[s.cycle].label, hasUpcomingDate(s) ? s.nextRenewal : '', s.status, s.card ?? '', s.notes]),
+    ['Name', 'Category', 'Price (USD)', 'Billing cycle', 'Next renewal', 'Status', 'Card', 'Gmail', 'Notes'],
+    ...list.map((s) => [s.name, s.category, (s.priceCents / 100).toFixed(2), CYCLES[s.cycle].label, hasUpcomingDate(s) ? s.nextRenewal : '', s.status, s.card ?? '', s.account ?? '', s.notes]),
   ].map((row) => row.map(cell).join(',')).join('\n');

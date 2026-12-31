@@ -264,3 +264,7 @@ main .plain-status:empty { margin: 0; }
 .contents { display: contents; }
 .sign-in { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
 .sign-in .card { width: min(26rem, 100%); }
+
+/* Long addresses wrap instead of pushing the page wider than a phone. */
+.account { overflow-wrap: anywhere; }
+@media (min-width: 1101px) { .rows .table-row { padding-block: 0.5rem; } }

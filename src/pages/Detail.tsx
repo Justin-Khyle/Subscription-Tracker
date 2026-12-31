@@ -99,6 +99,11 @@ export function Detail() {
             )}
           </section>}
           <section>
+            <h2>Gmail used</h2>
+            <p className="account">{s.account ?? 'No Gmail added yet.'}</p>
+            <button type="button" className="button secondary" onClick={() => open({ kind: 'form', editId: s.id })}>{s.account ? 'Change Gmail' : 'Add Gmail'}</button>
+          </section>
+          <section>
             <h2>Payment card</h2>
             <p>{s.card ? `Card ending in ${s.card}` : 'No card added yet.'}</p>
             <button type="button" className="button secondary" onClick={() => open({ kind: 'form', editId: s.id })}>{s.card ? 'Change card' : 'Add card'}</button>
