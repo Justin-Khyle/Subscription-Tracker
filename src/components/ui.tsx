@@ -3,7 +3,7 @@ import { Bell, X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { serviceFor } from '../domain/catalog';
 import { relativeDays } from '../domain/dates';
-import { reminderDue } from '../domain/subscriptions';
+import { isLifetime, reminderDue } from '../domain/subscriptions';
 import type { Status, Subscription } from '../domain/types';
 import { LOGOS } from './logos';
 
@@ -18,13 +18,15 @@ export function ServiceTile({ name, large }: { name: string; large?: boolean }) 
   );
 }
 
-export const STATUS_LABEL: Record<Status, string> = { active: 'Active', paused: 'Paused', cancelled: 'Cancelled', trial: 'Trial' };
+export const STATUS_LABEL: Record<Status | 'lifetime', string> = { active: 'Active', paused: 'Paused', cancelled: 'Cancelled', trial: 'Trial', lifetime: 'Lifetime' };
+export const shownStatus = (s: Subscription) => (isLifetime(s) ? 'lifetime' : s.status);
 
 // The word is always shown, so status never depends on colour alone.
-export const StatusBadge = ({ status }: { status: Status }) => <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>;
+export const StatusBadge = ({ status }: { status: Status | 'lifetime' }) => <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>;
 
 export function RenewalChip({ s, today }: { s: Subscription; today: string }) {
   if (s.status === 'paused' || s.status === 'cancelled') return <span className="muted">—</span>;
+  if (isLifetime(s)) return <span className="muted">Never renews</span>;
   const soon = reminderDue(s, today);
   return (
     <span className={`chip${soon ? ' chip-soon' : ''}`}>

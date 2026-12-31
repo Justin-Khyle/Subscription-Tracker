@@ -42,6 +42,7 @@ export function App() {
         <Route path="/subscriptions/:id" element={<Detail />} />
         <Route path="/spending" element={<Spending />} />
         <Route path="/preferences" element={<Settings />} />
+        <Route path="/settings" element={<Navigate to="/preferences" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>}
     </Layout>

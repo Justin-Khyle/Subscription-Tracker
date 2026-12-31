@@ -38,7 +38,7 @@ function sendReminders() {
   store.setProperty('sent', JSON.stringify(keep));
 }
 
-const isTracked = (p) => p.status === 'active' || p.status === 'trial';
+const isTracked = (p) => (p.status === 'active' || p.status === 'trial') && p.cycle !== 'lifetime';
 
 function readPlans() {
   const plans = [];

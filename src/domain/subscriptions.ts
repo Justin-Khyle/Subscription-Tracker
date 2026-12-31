@@ -11,15 +11,21 @@ export const CYCLES: Record<Cycle, { label: string; per: string; perYear: number
   quarterly: { label: 'Every 3 months', per: '3 months', perYear: 4, months: 3 },
   semiannual: { label: 'Every 6 months', per: '6 months', perYear: 2, months: 6 },
   yearly: { label: 'Yearly', per: 'year', perYear: 1, months: 12 },
+  lifetime: { label: 'Lifetime', per: 'lifetime', perYear: 0, months: 0 },
 };
+
+/** Bought once: kept in the list, but never renews, reminds or counts toward spending. */
+export const isLifetime = (s: Pick<Subscription, 'cycle'>) => s.cycle === 'lifetime';
+/** Stands in for the date of a plan that never renews, so it sorts last and is never due. */
+export const NO_RENEWAL = '9999-12-31';
 
 export const yearlyCents = (s: Pick<Subscription, 'priceCents' | 'cycle'>) => s.priceCents * CYCLES[s.cycle].perYear;
 export const monthlyCents = (s: Pick<Subscription, 'priceCents' | 'cycle'>) => Math.round(yearlyCents(s) / 12);
 
 /** Only active plans cost money. Paused, cancelled and trial plans are left out of estimates. */
-export const isBilling = (s: Subscription) => s.status === 'active';
+export const isBilling = (s: Subscription) => s.status === 'active' && !isLifetime(s);
 /** Trials still have an important upcoming date (when they start charging). */
-export const hasUpcomingDate = (s: Subscription) => s.status === 'active' || s.status === 'trial';
+export const hasUpcomingDate = (s: Subscription) => (s.status === 'active' || s.status === 'trial') && !isLifetime(s);
 
 export function totals(list: Subscription[]) {
   const billing = list.filter(isBilling);
@@ -50,7 +56,7 @@ export const nextDate = (s: Subscription, from: string) =>
  * that has passed; paused or cancelled plans only move their date forward.
  */
 export function rollForward(s: Subscription, today: string): Subscription {
-  if (s.nextRenewal >= today) return s;
+  if (isLifetime(s) || s.nextRenewal >= today) return s;
   let date = s.nextRenewal;
   let status = s.status;
   const history = [...s.history];
@@ -107,9 +113,11 @@ export function validateDraft(d: Draft, list: Subscription[], today: string, edi
   const duplicate = findByName(list, d.name);
   if (!d.name.trim()) errors.name = 'Required: enter a subscription name.';
   else if (duplicate && duplicate.id !== editingId) errors.name = `${duplicate.name} is already tracked.`;
-  if (parsePrice(d.price) === null) errors.price = 'Enter a price above $0, such as 9.99.';
+  const lifetime = isLifetime(d);
+  if (parsePrice(d.price, lifetime) === null) errors.price = lifetime ? 'Enter what you paid, or 0 if it was free.' : 'Enter a price above $0, such as 9.99.';
   if (!d.category) errors.category = 'Required: choose a category.';
-  if (!d.nextRenewal) errors.nextRenewal = 'Required: choose the next renewal date.';
+  if (lifetime) { /* no date to check */ }
+  else if (!d.nextRenewal) errors.nextRenewal = 'Required: choose the next renewal date.';
   else if (d.nextRenewal < today) errors.nextRenewal = 'Choose today or a later date.';
   // Length is checked too: a six-digit year would sort wrongly as text.
   else if (d.nextRenewal.length !== 10 || d.nextRenewal > latestRenewal(today)) errors.nextRenewal = 'Choose a date within the next 5 years.';
@@ -119,25 +127,28 @@ export function validateDraft(d: Draft, list: Subscription[], today: string, edi
 
 /** Turns a validated draft into a plan, keeping history and reminder choice when editing. */
 export function fromDraft(d: Draft, id: string, existing?: Subscription): Subscription {
-  const dateChanged = existing?.nextRenewal !== d.nextRenewal;
+  const lifetime = isLifetime(d);
+  const nextRenewal = lifetime ? NO_RENEWAL : d.nextRenewal;
+  const dateChanged = existing?.nextRenewal !== nextRenewal;
   let status = existing?.status ?? 'active';
   if (status === 'active' && d.trial) status = 'trial';
   if (status === 'trial' && !d.trial) status = 'active';
+  if (lifetime) status = 'active';
   return {
     id,
     name: d.name.trim(),
     category: d.category,
-    priceCents: parsePrice(d.price)!,
+    priceCents: parsePrice(d.price, lifetime)!,
     cycle: d.cycle,
-    nextRenewal: d.nextRenewal,
-    billingDay: dateChanged || !existing ? dayOfMonth(d.nextRenewal) : existing.billingDay,
+    nextRenewal,
+    billingDay: dateChanged || !existing ? dayOfMonth(nextRenewal) : existing.billingDay,
     status,
-    reminderOn: existing?.reminderOn ?? true,
+    reminderOn: !lifetime && (existing && !isLifetime(existing) ? existing.reminderOn : true),
     reminderDays: d.reminderDays,
     notes: d.notes.trim(),
     history: existing?.history ?? [],
     ...(d.card && { card: d.card }),
-    ...(existing?.trialEnds && { trialEnds: existing.trialEnds }),
+    ...(!lifetime && existing?.trialEnds && { trialEnds: existing.trialEnds }),
     ...(existing?.calendar && { calendar: existing.calendar }),
   };
 }

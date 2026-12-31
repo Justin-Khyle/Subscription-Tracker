@@ -1,9 +1,9 @@
 import { CalendarDays, ChevronRight, Plus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { RenewalChip, ServiceTile, STATUS_LABEL, StatusBadge, Toggle } from '../components/ui';
+import { RenewalChip, ServiceTile, shownStatus, STATUS_LABEL, StatusBadge, Toggle } from '../components/ui';
 import { formatCents } from '../domain/money';
-import { dueWithin, monthlyCents, totals, yearlyCents } from '../domain/subscriptions';
+import { dueWithin, hasUpcomingDate, isLifetime, monthlyCents, totals, yearlyCents } from '../domain/subscriptions';
 import { useStore } from '../state/store';
 
 export function Subscriptions() {
@@ -30,12 +30,12 @@ export function Subscriptions() {
   const rows = (week ? due : list)
     .filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase()) || (query.trim() && s.card?.includes(query.trim())))
     .filter((s) => !category || s.category === category)
-    .filter((s) => !status || s.status === status)
+    .filter((s) => !status || shownStatus(s) === status)
     .sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name);
       if (sort === 'price') return monthlyCents(b) - monthlyCents(a);
       // Plans with nothing upcoming sink to the bottom of the date order.
-      const rank = (s: typeof a) => (s.status === 'paused' || s.status === 'cancelled' ? '9999' : s.nextRenewal);
+      const rank = (s: typeof a) => (hasUpcomingDate(s) ? s.nextRenewal : '9999');
       return rank(a).localeCompare(rank(b));
     });
   const activeFilters = [category, status, week].filter(Boolean).length;
@@ -109,16 +109,16 @@ export function Subscriptions() {
                   <ServiceTile name={s.name} />
                   <span><strong>{s.name}</strong><br /><span className="muted">{s.category}{s.card && ` · Card ${s.card}`}</span></span>
                 </Link>
-                <span className="cell-cost"><strong>{formatCents(yearly ? yearlyCents(s) : monthlyCents(s))}</strong><br /><span className="muted">per {yearly ? 'year' : 'month'}</span></span>
+                <span className="cell-cost"><strong>{formatCents(isLifetime(s) ? s.priceCents : yearly ? yearlyCents(s) : monthlyCents(s))}</strong><br /><span className="muted">{isLifetime(s) ? 'paid once' : `per ${yearly ? 'year' : 'month'}`}</span></span>
                 <span className="cell-renewal"><RenewalChip s={s} today={today} /></span>
-                <span className="cell-status"><StatusBadge status={s.status} /></span>
+                <span className="cell-status"><StatusBadge status={shownStatus(s)} /></span>
                 <span className="cell-reminder row gap">
-                  {s.status === 'active' || s.status === 'trial' ? (
+                  {hasUpcomingDate(s) ? (
                     <>
                       <Toggle checked={s.reminderOn} label={`Reminder for ${s.name}`} onChange={(on) => dispatch({ type: 'patch', id: s.id, changes: { reminderOn: on } })} />
                       <span>{s.reminderOn ? `${s.reminderDays} day${s.reminderDays > 1 ? 's' : ''} before` : 'Off'}</span>
                     </>
-                  ) : <span className="muted">Off</span>}
+                  ) : <span className="muted">{isLifetime(s) ? '—' : 'Off'}</span>}
                 </span>
                 <Link to={`/subscriptions/${s.id}`} className="cell-go icon-button" aria-label={`View ${s.name}`}><ChevronRight size={20} /></Link>
               </li>

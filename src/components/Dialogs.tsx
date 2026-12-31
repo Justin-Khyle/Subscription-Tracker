@@ -1,6 +1,7 @@
 // Only one dialog is open at a time; the store says which.
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { isLifetime } from '../domain/subscriptions';
 import { useStore } from '../state/store';
 import { BudgetDialog } from './Budget';
 import { CalendarDialog } from './CalendarDialog';
@@ -31,7 +32,7 @@ function Confirm({ id, to }: { id: string; to: 'paused' | 'cancelled' | 'deleted
   if (to === 'deleted') {
     return (
       <Modal title={`Delete ${s.name}?`} onClose={close}>
-        <p>This removes it from the tracker along with its cost history and notes, and can’t be undone. If you stopped paying for it, mark it as cancelled instead to keep the record.</p>
+        <p>This removes it from the tracker along with its cost history and notes, and can’t be undone.{!isLifetime(s) && ' If you stopped paying for it, mark it as cancelled instead to keep the record.'}</p>
         <div className="actions">
           <button type="button" className="button secondary" onClick={close}>Keep it</button>
           <button

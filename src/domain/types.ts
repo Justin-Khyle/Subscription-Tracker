@@ -1,4 +1,4 @@
-export type Cycle = 'weekly' | 'monthly' | 'quarterly' | 'semiannual' | 'yearly';
+export type Cycle = 'weekly' | 'monthly' | 'quarterly' | 'semiannual' | 'yearly' | 'lifetime';
 export type Status = 'active' | 'paused' | 'cancelled' | 'trial';
 
 export interface Charge {
@@ -22,6 +22,7 @@ export interface Subscription {
   /** What is billed each cycle. Money is kept in whole cents so totals never drift. */
   priceCents: number;
   cycle: Cycle;
+  /** NO_RENEWAL for lifetime plans. */
   nextRenewal: string;
   /** Day of month the plan bills on, remembered so a Jan 31 plan returns to the 31st after February. */
   billingDay: number;

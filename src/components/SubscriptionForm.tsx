@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { useNavigate } from 'react-router';
 import { CATEGORIES, SERVICES } from '../domain/catalog';
 import { formatCents, parsePrice } from '../domain/money';
-import { CYCLES, fromDraft, lastFour, monthlyCents, latestRenewal, validateDraft } from '../domain/subscriptions';
+import { CYCLES, fromDraft, isLifetime, lastFour, monthlyCents, latestRenewal, validateDraft } from '../domain/subscriptions';
 import type { Cycle, Draft, DraftErrors, Subscription } from '../domain/types';
 import { open as openState, resumed, takeDraft } from '../state/draft';
 import { useStore } from '../state/store';
@@ -13,7 +13,7 @@ function initialDraft(existing?: Subscription, serviceId?: string, name = ''): D
   if (existing) {
     return {
       name: existing.name, price: (existing.priceCents / 100).toFixed(2), cycle: existing.cycle, category: existing.category,
-      nextRenewal: existing.nextRenewal, reminderDays: existing.reminderDays, notes: existing.notes, card: existing.card ?? '', trial: existing.status === 'trial',
+      nextRenewal: isLifetime(existing) ? '' : existing.nextRenewal, reminderDays: existing.reminderDays, notes: existing.notes, card: existing.card ?? '', trial: existing.status === 'trial',
     };
   }
   const service = SERVICES.find((s) => s.id === serviceId);
@@ -55,7 +55,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
     if (!dispatch({ type: existing ? 'update' : 'add', subscription: saved })) return;
     open(null);
     if (existing) {
-      notify(`Changes saved. ${saved.name} is ${formatCents(saved.priceCents)} every ${CYCLES[saved.cycle].per}.`);
+      notify(isLifetime(saved) ? `Changes saved. ${saved.name} is tracked as lifetime.` : `Changes saved. ${saved.name} is ${formatCents(saved.priceCents)} every ${CYCLES[saved.cycle].per}.`);
     } else {
       notify(`${saved.name} added. Your reminders and totals are updated.`);
       // The first plan lands on the dashboard; later ones show the full list.
@@ -72,6 +72,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
   );
 
   const cents = parsePrice(draft.price);
+  const lifetime = isLifetime(draft);
 
   return (
     <Modal title={existing ? `Edit ${existing.name}` : 'Add subscription'} onClose={() => open(null)}>
@@ -79,7 +80,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
       <form ref={form} onSubmit={save} noValidate>
         {field('name', 'Subscription name', (p) => <input {...p} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="Such as Netflix" />)}
         <div className="columns">
-          {field('price', 'Price (USD)', (p) => <input {...p} inputMode="decimal" value={draft.price} onChange={(e) => set('price', e.target.value)} placeholder="Enter price" />)}
+          {field('price', lifetime ? 'Price paid once (USD)' : 'Price (USD)', (p) => <input {...p} inputMode="decimal" value={draft.price} onChange={(e) => set('price', e.target.value)} placeholder="Enter price" />)}
           {field('cycle', 'Billing cycle', (p) => (
             <select {...p} value={draft.cycle} onChange={(e) => set('cycle', e.target.value as Draft['cycle'])}>
               {(Object.keys(CYCLES) as Cycle[]).map((c) => <option key={c} value={c}>{CYCLES[c].label}</option>)}
@@ -91,16 +92,17 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           ))}
-          {field('nextRenewal', 'Next renewal', (p) => <input {...p} type="date" min={today} max={latestRenewal(today)} value={draft.nextRenewal} onChange={(e) => set('nextRenewal', e.target.value)} />)}
+          {!lifetime && field('nextRenewal', 'Next renewal', (p) => <input {...p} type="date" min={today} max={latestRenewal(today)} value={draft.nextRenewal} onChange={(e) => set('nextRenewal', e.target.value)} />)}
         </div>
-        {draft.cycle !== 'monthly' && cents !== null && <p className="muted">{formatCents(cents)} every {CYCLES[draft.cycle].per} · {formatCents(monthlyCents({ priceCents: cents, cycle: draft.cycle }))} monthly equivalent</p>}
-        {field('reminderDays', 'Remind me', (p) => (
+        {lifetime && <p className="muted">Lifetime plans stay in your list. They never renew, send reminders or count toward your spending.</p>}
+        {!lifetime && draft.cycle !== 'monthly' && cents !== null && <p className="muted">{formatCents(cents)} every {CYCLES[draft.cycle].per} · {formatCents(monthlyCents({ priceCents: cents, cycle: draft.cycle }))} monthly equivalent</p>}
+        {!lifetime && field('reminderDays', 'Remind me', (p) => (
           <select {...p} value={draft.reminderDays} onChange={(e) => set('reminderDays', Number(e.target.value))}>
             <ReminderOptions />
           </select>
         ))}
         {/* A stopped plan cannot become a trial, so the box is only offered when it would do something. */}
-        {existing?.status !== 'paused' && existing?.status !== 'cancelled' && (
+        {!lifetime && existing?.status !== 'paused' && existing?.status !== 'cancelled' && (
           <label className="check">
             <input type="checkbox" checked={draft.trial} onChange={(e) => set('trial', e.target.checked)} />
             Free trial (the date above is when billing starts)

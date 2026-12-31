@@ -2,11 +2,11 @@ import { ArrowUpRight, ChevronLeft } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ReminderOptions } from '../components/SubscriptionForm';
 import { StatusMenu } from '../components/StatusMenu';
-import { RenewalChip, ServiceTile, Toggle } from '../components/ui';
+import { RenewalChip, ServiceTile, StatusBadge, Toggle } from '../components/ui';
 import { serviceFor } from '../domain/catalog';
 import { formatDate, monthName, relativeDays } from '../domain/dates';
 import { formatCents } from '../domain/money';
-import { CYCLES, hasUpcomingDate, monthlyCents, priceStory, yearlyCents } from '../domain/subscriptions';
+import { CYCLES, hasUpcomingDate, isLifetime, monthlyCents, priceStory, yearlyCents } from '../domain/subscriptions';
 import type { Status } from '../domain/types';
 import { needsSignIn } from '../state/platform';
 import { useStore } from '../state/store';
@@ -29,6 +29,7 @@ export function Detail() {
 
   const service = serviceFor(s.name);
   const live = hasUpcomingDate(s);
+  const lifetime = isLifetime(s);
   const story = priceStory(s);
   const { label, per } = CYCLES[s.cycle];
   const total = s.history.reduce((sum, c) => sum + c.amountCents, 0);
@@ -50,24 +51,29 @@ export function Detail() {
       <header className="page-header">
         <div className="row gap">
           <ServiceTile name={s.name} large />
-          <div><h1>{s.name}</h1><p>{s.category} · {s.cycle === 'monthly' || s.cycle === 'yearly' || s.cycle === 'weekly' ? label : `Billed ${label.toLowerCase()}`}</p></div>
+          <div><h1>{s.name}</h1><p>{s.category} · {s.cycle === 'monthly' || s.cycle === 'yearly' || s.cycle === 'weekly' || lifetime ? label : `Billed ${label.toLowerCase()}`}</p></div>
         </div>
         <div className="row gap wrap">
           {/* The status control doubles as the menu, as in the prototype. */}
-          <StatusMenu value={s.status} choices={statusChoices} onChange={changeStatus} />
+          {lifetime ? <StatusBadge status="lifetime" /> : <StatusMenu value={s.status} choices={statusChoices} onChange={changeStatus} />}
           <button type="button" className="button" onClick={() => open({ kind: 'form', editId: s.id })}>Edit subscription</button>
         </div>
       </header>
 
-      <div className="card facts">
+      {lifetime ? (
+        <div className="card facts">
+          <div><h3>Paid once</h3><p className="figure">{formatCents(s.priceCents)}</p><p className="muted">Not counted in your monthly spending</p></div>
+          <div><h3>Next renewal</h3><p className="figure">Never</p><p className="muted">No reminders needed</p></div>
+        </div>
+      ) : <div className="card facts">
         <div><h3>Monthly cost</h3><p className="figure">{formatCents(monthlyCents(s))}</p><p className="muted">{!live ? 'Last recorded monthly price' : s.cycle === 'monthly' ? 'Billed once a month' : `${formatCents(s.priceCents)} every ${per}, averaged`}</p></div>
         <div><h3>{s.status === 'trial' ? 'Trial ends' : 'Next renewal'}</h3><p className="figure">{live ? relativeDays(today, s.nextRenewal) : '—'}</p><p className="muted">{live ? formatDate(s.nextRenewal) : 'No future renewals tracked'}</p></div>
         <div><h3>Yearly projection</h3><p className="figure">{s.status === 'active' ? formatCents(yearlyCents(s)) : '—'}</p><p className="muted">{s.status === 'active' ? 'Based on the current price' : 'Excluded from spending estimates'}</p></div>
-      </div>
+      </div>}
 
       <div className="detail">
         <div className="card stack">
-          <section>
+          {(!lifetime || s.history.length > 0) && <section>
             <h2>Cost history</h2>
             <p>{story ? `Your price ${story.diffCents > 0 ? 'increased' : 'dropped'} by ${formatCents(Math.abs(story.diffCents))} in ${monthName(story.date)}.` : s.history.length ? 'Your recorded price has stayed the same.' : 'Your first recorded charge will appear after renewal.'}</p>
             {live && s.history.length > 0 && s.history.at(-1)!.amountCents !== s.priceCents && <p><strong>Next charge: {formatCents(s.priceCents)} per {per}.</strong></p>}
@@ -91,7 +97,7 @@ export function Detail() {
                 <p className="muted">{s.history.length} recorded charge{s.history.length > 1 ? 's' : ''} · {formatCents(total)} total</p>
               </>
             )}
-          </section>
+          </section>}
           <section>
             <h2>Payment card</h2>
             <p>{s.card ? `Card ending in ${s.card}` : 'No card added yet.'}</p>
@@ -104,7 +110,7 @@ export function Detail() {
           </section>
         </div>
 
-        <div className="side">
+        {!lifetime && <div className="side">
           {/* Phase 4 change: cancelling help comes first and stands apart from other settings. */}
           <section className="card cancel-card">
             <h2>How to cancel</h2>
@@ -151,7 +157,7 @@ export function Detail() {
               )}
             </section>
           </div>
-        </div>
+        </div>}
       </div>
       <button type="button" className="link start" onClick={() => open({ kind: 'confirm', id: s.id, to: 'deleted' })}>Delete {s.name} and its history</button>
     </>

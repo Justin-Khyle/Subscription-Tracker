@@ -1,5 +1,5 @@
 import { restore } from './saved';
-import { CYCLES } from './subscriptions';
+import { CYCLES, hasUpcomingDate } from './subscriptions';
 import type { Subscription } from './types';
 
 export const toJson = (list: Subscription[]) =>
@@ -25,5 +25,5 @@ const cell = (value: string | number) => {
 export const toCsv = (list: Subscription[]) =>
   [
     ['Name', 'Category', 'Price (USD)', 'Billing cycle', 'Next renewal', 'Status', 'Card', 'Notes'],
-    ...list.map((s) => [s.name, s.category, (s.priceCents / 100).toFixed(2), CYCLES[s.cycle].label, s.status === 'active' || s.status === 'trial' ? s.nextRenewal : '', s.status, s.card ?? '', s.notes]),
+    ...list.map((s) => [s.name, s.category, (s.priceCents / 100).toFixed(2), CYCLES[s.cycle].label, hasUpcomingDate(s) ? s.nextRenewal : '', s.status, s.card ?? '', s.notes]),
   ].map((row) => row.map(cell).join(',')).join('\n');

@@ -81,6 +81,7 @@ main { padding: clamp(1.25rem, 4vh, 3rem) clamp(1rem, 3.5vw, 4rem); display: fle
 .badge { display: inline-block; padding: 0.5rem 0.75rem; border-radius: 999px; color: #fff; font-size: 0.875rem; font-weight: 500; }
 .badge-active { background: var(--success); } .badge-paused { background: #f2c14e; color: var(--text); }
 .badge-cancelled { background: var(--danger); } .badge-trial { background: var(--accent); }
+.badge-lifetime { background: var(--text); }
 
 .pie { width: clamp(7rem, 17vh, 13.75rem); align-self: center; transform: rotate(-90deg); border-radius: 50%; flex: none; }
 .legend li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; min-height: 1.5rem; }
