@@ -16,7 +16,7 @@ export function Spending() {
   const total = months.reduce((sum, m) => sum + m.totalCents, 0);
   const categories = byCategory(list);
   const peak = months.reduce((a, b) => (b.totalCents > a.totalCents ? b : a));
-  const shown = months.find((m) => m.month === picked) ?? months[0];
+  const shown = months.find((m) => m.month === picked) ?? months.find((m) => m.totalCents) ?? months[0];
   const top = axisTop(Math.max(peak.totalCents, budgetCents ?? 0));
   const uneven = months.some((m) => m.totalCents !== peak.totalCents);
 
@@ -27,6 +27,7 @@ export function Spending() {
           <h1>Spending</h1>
           <p>What your plans will actually charge, month by month.</p>
         </div>
+        <button type="button" className="button secondary" onClick={() => open({ kind: 'calendar' })}>Calendar</button>
       </header>
 
       {!total ? (
@@ -89,7 +90,7 @@ export function Spending() {
                   <ul className="categories">
                     {categories.map((c) => (
                       <li key={c.category}>
-                        <Link to={`/subscriptions?category=${encodeURIComponent(c.category)}`}>
+                        <Link to={`/?category=${encodeURIComponent(c.category)}`}>
                           <span className="row between gap"><span>{c.category}</span><strong>{formatCents(c.cents)}</strong></span>
                           <span className="track"><span style={{ width: `${(c.cents / categories[0].cents) * 100}%` }} /></span>
                         </Link>

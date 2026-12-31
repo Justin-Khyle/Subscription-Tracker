@@ -51,7 +51,6 @@ export function CalendarDialog() {
       </div>
       <p className="muted">• Renewal scheduled</p>
       <section className="well" aria-live="polite">
-        <p className="eyebrow">Renewal details</p>
         {!picked && <p>Select a dotted day to see the renewal.</p>}
         {picked && !renewals.get(picked) && <p>Nothing renews on {formatDate(picked)}.</p>}
         {renewals.get(picked)?.map((s) => (

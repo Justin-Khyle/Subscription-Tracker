@@ -58,8 +58,7 @@ export function SubscriptionForm({ serviceId, name, editId }: { serviceId?: stri
       notify(isLifetime(saved) ? `Changes saved. ${saved.name} is tracked as lifetime.` : `Changes saved. ${saved.name} is ${formatCents(saved.priceCents)} every ${CYCLES[saved.cycle].per}.`);
     } else {
       notify(`${saved.name} added. Your reminders and totals are updated.`);
-      // The first plan lands on the dashboard; later ones show the full list.
-      navigate(list.length ? '/subscriptions' : '/');
+      navigate('/');
     }
   };
 

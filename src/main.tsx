@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router';
-import '@fontsource-variable/instrument-sans';
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/red-hat-text';
+import '@fontsource-variable/red-hat-display';
 import { App } from './App';
 import { SignInGate } from './components/SignIn';
 import { start } from './state/draft';

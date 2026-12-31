@@ -41,7 +41,7 @@ function Confirm({ id, to }: { id: string; to: 'paused' | 'cancelled' | 'deleted
             onClick={() => {
               if (dispatch({ type: 'remove', id })) {
                 notify(`${s.name} deleted.`);
-                navigate('/subscriptions', { replace: true });
+                navigate('/', { replace: true });
               }
               close();
             }}

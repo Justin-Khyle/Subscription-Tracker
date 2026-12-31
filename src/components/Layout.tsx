@@ -1,11 +1,12 @@
-import { ChartColumn, Layers, LayoutDashboard, Settings } from 'lucide-react';
+import { ChartColumn, Layers, Settings } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useStore } from '../state/store';
 import { Dialogs } from './Dialogs';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { notice, notify, connection, calendarError } = useStore();
+  const { pathname } = useLocation();
 
   // Confirmations expire on their own so an old message never follows the user around.
   useEffect(() => {
@@ -15,16 +16,15 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [notice, notify]);
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <Link to="/" className="brand" aria-label="Subscriptions home"><Layers size={20} aria-hidden="true" /> Subscriptions</Link>
+    <>
+      <header className="top">
+        <Link to="/" className="brand" aria-label="Subscriptions home">Subscriptions</Link>
         <nav aria-label="Main">
-          <NavLink to="/" end><LayoutDashboard size={20} aria-hidden="true" /> Dashboard</NavLink>
-          <NavLink to="/subscriptions"><Layers size={20} aria-hidden="true" /> Subscriptions</NavLink>
+          <NavLink to="/" className={() => (pathname === '/' || pathname.startsWith('/subscriptions') ? 'active' : '')}><Layers size={20} aria-hidden="true" /> Home</NavLink>
           <NavLink to="/spending"><ChartColumn size={20} aria-hidden="true" /> Spending</NavLink>
           <NavLink to="/preferences"><Settings size={20} aria-hidden="true" /> Settings</NavLink>
         </nav>
-      </aside>
+      </header>
       <main>
         {/* The live region stays mounted so screen readers announce each new message. */}
         <div role="status">
@@ -40,6 +40,6 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Dialogs />
-    </div>
+    </>
   );
 }

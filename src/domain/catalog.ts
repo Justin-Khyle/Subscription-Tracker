@@ -53,4 +53,9 @@ export const SERVICES: Service[] = [
 
 export const CATEGORIES = ['Entertainment', 'Music', 'Gaming', 'Productivity', 'Creative', 'Storage', 'Education', 'Health & fitness', 'News', 'Shopping', 'Food & delivery', 'Bills & utilities', 'Other'];
 
-export const serviceFor = (name: string) => SERVICES.find((s) => s.name.toLowerCase() === name.trim().toLowerCase());
+/** Also matches a plan of the service, so "Canva Pro" gets Canva's logo and cancel steps. */
+export function serviceFor(name: string) {
+  const text = name.trim().toLowerCase();
+  return SERVICES.find((s) => s.name.toLowerCase() === text)
+    ?? SERVICES.find((s) => new RegExp(`^${s.name.toLowerCase().replace(/[^a-z0-9 ]/g, '\\$&')} (pro|plus|premium|family|student|basic|standard|max|business|teams?)\\b`).test(text));
+}

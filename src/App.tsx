@@ -1,17 +1,16 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
-import { Dashboard } from './pages/Dashboard';
 import { Detail } from './pages/Detail';
+import { Home } from './pages/Home';
 import { Settings } from './pages/Settings';
 import { Spending } from './pages/Spending';
-import { Subscriptions } from './pages/Subscriptions';
 import { open as openState } from './state/draft';
 import { needsSignIn, website } from './state/platform';
 import { useStore } from './state/store';
 
 export function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { connection } = useStore();
   // Braces matter: newer browsers return a Promise from scrollTo, and returning it
   // from an effect would make React try to call it as the cleanup function.
@@ -37,8 +36,8 @@ export function App() {
         </section>
       )}
       {(connection === 'ready' || connection === 'stale') && <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/subscriptions" element={<Subscriptions />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/subscriptions" element={<Navigate to={`/${search}`} replace />} />
         <Route path="/subscriptions/:id" element={<Detail />} />
         <Route path="/spending" element={<Spending />} />
         <Route path="/preferences" element={<Settings />} />

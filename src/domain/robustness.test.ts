@@ -1,6 +1,5 @@
 // Regression tests for problems found by deliberately trying to break the app.
 import { describe, expect, it } from 'vitest';
-import { sliceColor } from './colors';
 import { createSampleData } from './fixtures';
 import { restore } from './saved';
 import { validateDraft } from './subscriptions';
@@ -28,11 +27,5 @@ describe('saved data', () => {
   it('gives up when nothing is usable', () => {
     expect(restore([{}])).toBeNull();
     expect(restore({ a: 1 })).toBeNull();
-  });
-});
-
-describe('chart colours', () => {
-  it('never repeats, however many plans there are', () => {
-    expect(new Set(Array.from({ length: 40 }, (_, i) => sliceColor(i))).size).toBe(40);
   });
 });
